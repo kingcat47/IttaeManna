@@ -104,5 +104,48 @@
   .input:disabled + .box {
     background: $color-surface-subtle;
   }
-  
+
+  .tile {
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    border: 1px solid $color-border;
+    border-radius: $radius-8;
+    background: $color-surface;
+  }
+
+  .tile .control {
+    position: absolute;
+    inset: 0;
+  }
+
+  .tile .input {
+    width: 100%;
+    height: 100%;
+    cursor: inherit;
+  }
+
+  .tile .box {
+    display: none;
+  }
+
+  .tile .label {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .tile:hover:not(.disabled) {
+    background: $color-surface-subtle;
+  }
+
+  .tile:has(.input:checked) {
+    border-color: $color-surface-brand;
+    background: $color-surface-brand;
+  }
+
+  .tile:has(.input:focus-visible) {
+    outline: 2px solid $color-text-brand-heavy;
+    outline-offset: 2px;
+  }
   

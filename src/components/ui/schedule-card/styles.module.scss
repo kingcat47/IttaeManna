@@ -1,0 +1,103 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: $radius-8;
+  background: var(--schedule-surface, #{$color-surface-subtle});
+  color: var(--schedule-text, #{$color-text});
+  text-align: left;
+  cursor: pointer;
+}
+
+.card:hover {
+  background: color-mix(in srgb, var(--schedule-surface, #{$color-surface-subtle}) 92%, var(--schedule-dot, #{$color-text-subtle}));
+}
+
+.card:focus-visible {
+  outline: 2px solid $color-text-brand-heavy;
+  outline-offset: -2px;
+}
+
+.content {
+  position: sticky;
+  top: var(--schedule-card-sticky-top, 0px);
+  display: grid;
+  align-content: center;
+  gap: $spacing-4;
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+  padding: $spacing-6 $spacing-8;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-4;
+  min-width: 0;
+}
+
+.title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.time {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.icon {
+  display: flex;
+  flex: none;
+}
+
+.swatch {
+  flex: 0 0 $spacing-8;
+  width: $spacing-8;
+  height: $spacing-8;
+  border-radius: $radius-full;
+  background: var(--schedule-dot, #{$color-text-subtle});
+}
+
+.card[data-tone="blue"],
+.swatch[data-tone="blue"] {
+  --schedule-surface: #{$color-surface-brand-subtle};
+  --schedule-text: #154761;
+  --schedule-dot: #4294c1;
+}
+
+.card[data-tone="green"],
+.swatch[data-tone="green"] {
+  --schedule-surface: #e6f5ef;
+  --schedule-text: #185341;
+  --schedule-dot: #479b80;
+}
+
+.card[data-tone="amber"],
+.swatch[data-tone="amber"] {
+  --schedule-surface: #fff2da;
+  --schedule-text: #684708;
+  --schedule-dot: #bf851d;
+}
+
+.card[data-tone="violet"],
+.swatch[data-tone="violet"] {
+  --schedule-surface: #f1eafe;
+  --schedule-text: #513578;
+  --schedule-dot: #9470c7;
+}

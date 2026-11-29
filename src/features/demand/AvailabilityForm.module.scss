@@ -1,0 +1,151 @@
+.panel {
+  display: grid;
+  gap: $spacing-24;
+  min-width: 0;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-12;
+}
+
+.heading h3 {
+  font-weight: 700;
+}
+
+.heading .close {
+  flex: none;
+  width: $spacing-40;
+  height: $spacing-40;
+  padding: 0;
+  border-radius: $radius-10;
+}
+
+.close svg {
+  display: block;
+}
+
+.form {
+  display: grid;
+  gap: $spacing-20;
+}
+
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.group legend {
+  margin-bottom: $spacing-8;
+  padding: 0;
+}
+
+.group legend,
+.audienceLabel {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: $spacing-6;
+}
+
+.field {
+  display: grid;
+  gap: $spacing-6;
+  min-width: 0;
+}
+
+.clockFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: $spacing-12;
+}
+
+.clockFields label,
+.audienceLabel span {
+  color: color-mix(in srgb, $color-text-subtle 80%, $color-text);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.audienceLabel span {
+  margin-inline-start: $spacing-4;
+}
+
+.selectField {
+  position: relative;
+}
+
+.selectField select {
+  display: block;
+  padding-inline-end: $spacing-24;
+  background-image: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.selectField select:disabled {
+  opacity: 1;
+  background: $color-surface-subtle;
+  color: $color-text-subtle;
+}
+
+.selectField select[aria-invalid="true"] {
+  border-color: #c0342b;
+}
+
+.selectField svg {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: $spacing-8;
+  color: $color-text-subtle;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.error {
+  color: #ab2b23;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.group > .error {
+  margin-top: $spacing-6;
+}
+
+.footer {
+  display: grid;
+  gap: $spacing-10;
+  padding-top: $spacing-16;
+  border-top: 1px solid $color-border-subtle;
+}
+
+.footer button {
+  min-height: 44px;
+  border-radius: $radius-10;
+}
+
+.footer button:enabled {
+  color: $color-text;
+  font-weight: 700;
+}
+
+.heading .close:focus-visible,
+.footer button:focus-visible {
+  outline: 2px solid $color-text-brand-heavy;
+  outline-offset: 2px;
+}
+
+@media (max-width: 380px) {
+  .selectField select {
+    padding-inline-start: $spacing-8;
+    font-size: 14px;
+  }
+}

@@ -61,5 +61,11 @@ $color-surface-brand-subtle: #EAF8FF;
 $color-border: #E8E8E8;
 $color-border-subtle: #EFEFEF;
 
+// Timetable Grid
+$timetable-hour-height: 96px;
+$timetable-viewport-height: 572px;
+$timetable-mobile-viewport-height: 482px;
+$timetable-grid-line: color-mix(in srgb, $color-text-subtle 30%, $color-surface);
+
 // Shadow Scale
 $shadow: 0px 1px 2px 0px rgba(0, 0, 0, 0.07);

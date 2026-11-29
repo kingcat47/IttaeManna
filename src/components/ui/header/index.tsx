@@ -1,11 +1,18 @@
 import { Home, LayoutGrid, ListVideo, ShoppingCart } from "lucide-react";
+import type { ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui";
 import HeaderItem from "@/components/ui/header/header-item";
 
 import s from "./styles.module.scss";
 
-export default function Header() {
+interface HeaderProps {
+  brand?: ReactNode;
+  navigation?: ReactNode;
+  action?: ReactNode;
+}
+
+export default function Header({ brand, navigation, action }: HeaderProps) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
 
@@ -14,15 +21,15 @@ export default function Header() {
       <div className={s.header_content}>
         <div className={s.right}>
           <Link to="/" className={s.logoLink}>
-            <img
+            {brand ?? <img
               className={s.logo}
               src="/partiz.svg"
               alt="logo"
               width="77"
               height="22"
-            />
+            />}
           </Link>
-          <nav className={s.items} aria-label="주요 메뉴">
+          {navigation !== undefined ? navigation : <nav className={s.items} aria-label="주요 메뉴">
             <HeaderItem
               text={"홈"}
               icon={Home}
@@ -47,11 +54,11 @@ export default function Header() {
               href={"/subscription"}
               isActive={pathname.startsWith("/subscription")}
             />
-          </nav>
+          </nav>}
         </div>          
-          <Button size="medium" variant="primary" onClick={() => navigate("/auth/login")}>
+          {action !== undefined ? action : <Button size="medium" variant="primary" onClick={() => navigate("/auth/login")}>
             로그인
-          </Button>
+          </Button>}
       </div>
     </header>
   );

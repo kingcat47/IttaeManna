@@ -1,0 +1,102 @@
+.page {
+  display: grid;
+  gap: $spacing-24;
+  width: 100%;
+  max-width: 1080px;
+  margin-top: $spacing-48;
+  color: $color-text;
+}
+
+.intro {
+  display: grid;
+  gap: $spacing-12;
+  justify-items: start;
+}
+
+.introWithPhoto {
+  position: relative;
+  isolation: isolate;
+  align-content: space-between;
+  min-height: clamp(160px, 22vw, 228px);
+  padding: clamp($spacing-16, 3vw, $spacing-32);
+  overflow: hidden;
+  border-radius: $radius-16;
+  background: $color-text;
+  color: $color-text-white;
+}
+
+.introWithPhoto::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgba($color-black, 0.66), rgba($color-black, 0.52) 28%, transparent 60%);
+}
+
+.categoryPhoto {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+}
+
+.intro .backButton {
+  width: fit-content;
+  min-height: 44px;
+  padding-inline: $spacing-12;
+  border-radius: $radius-12;
+}
+
+.intro .backButton:hover {
+  background: $color-surface-subtle;
+}
+
+.intro .backButton:focus-visible {
+  outline: 2px solid $color-text-brand-heavy;
+  outline-offset: 2px;
+}
+
+.introWithPhoto .backButton:focus-visible {
+  outline-color: $color-text;
+  box-shadow: 0 0 0 2px $color-white;
+}
+
+.intro .title {
+  min-width: 0;
+  font-size: clamp(24px, 4vw, 34px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.introWithPhoto .title {
+  text-shadow: 0 1px 4px rgba($color-black, 0.45);
+}
+
+.timeFilter {
+  position: relative;
+  flex: 0 0 132px;
+}
+
+.timeFilter .timeSelect {
+  background-image: none;
+}
+
+.timeSelectIcon {
+  position: absolute;
+  inset-inline-end: $spacing-12;
+  top: 50%;
+  transform: translateY(-50%);
+  color: $color-text-subtle;
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .page {
+    margin-top: $spacing-24;
+  }
+}

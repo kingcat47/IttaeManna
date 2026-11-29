@@ -1,0 +1,24 @@
+.timetable {
+  min-width: 0;
+}
+
+.legendFooter {
+  margin-top: $spacing-12;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-8 $spacing-16;
+  margin: 0;
+  padding: 0;
+  color: $color-text;
+  list-style: none;
+  font-size: 13px;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: $spacing-6;
+}

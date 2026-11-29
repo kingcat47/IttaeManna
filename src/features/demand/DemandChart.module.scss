@@ -1,0 +1,144 @@
+.chart {
+  display: grid;
+  gap: $spacing-16;
+  min-width: 0;
+  margin: 0;
+  padding: $spacing-16;
+  border: 1px solid $color-border;
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-8 $spacing-16;
+}
+
+.dayFilter {
+  position: relative;
+  width: 132px;
+}
+
+.dayFilter select {
+  background-image: none;
+  font-size: 14px;
+}
+
+.dayFilter svg {
+  position: absolute;
+  inset-inline-end: $spacing-10;
+  top: 50%;
+  transform: translateY(-50%);
+  color: $color-text-subtle;
+  pointer-events: none;
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  min-height: clamp(160px, 25vw, 240px);
+  color: $color-text-subtle;
+  text-align: center;
+}
+
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: $spacing-8;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.readout span {
+  color: $color-text-subtle;
+}
+
+.readout strong:last-child {
+  color: $color-text-brand-heavy;
+}
+
+.frame {
+  min-width: 0;
+  padding: $spacing-8 $spacing-16 0 $spacing-32;
+}
+
+.plot {
+  position: relative;
+  height: clamp(160px, 25vw, 240px);
+  border-inline-start: 1px solid $color-border;
+}
+
+.gridline {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid $color-border;
+}
+
+.gridline span {
+  position: absolute;
+  right: calc(100% + #{$spacing-8});
+  width: $spacing-24;
+  transform: translateY(-50%);
+  color: $color-text-subtle;
+  text-align: right;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.spans {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.span {
+  position: relative;
+  flex-basis: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.span:focus-visible {
+  z-index: 1;
+  outline: 2px solid $color-text-brand-heavy;
+  outline-offset: -2px;
+}
+
+.area {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--fill);
+  background: $color-surface-brand-subtle;
+  box-shadow: inset 0 2px $color-surface-brand-heavy;
+  pointer-events: none;
+}
+
+.span[data-selected="true"] .area {
+  background: $color-surface-brand;
+}
+
+.axis {
+  position: relative;
+  height: 24px;
+  margin-top: $spacing-8;
+  color: $color-text-subtle;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.axis span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .axis [data-minor="true"] {
+    display: none;
+  }
+}

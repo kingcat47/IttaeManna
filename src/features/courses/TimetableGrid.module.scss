@@ -1,0 +1,135 @@
+.scrollHint {
+  display: none;
+  margin-bottom: $spacing-8;
+  color: $color-text-subtle;
+  font-size: 12px;
+}
+
+.viewport {
+  max-height: $timetable-viewport-height;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  border: 1px solid $color-border;
+  scrollbar-width: thin;
+}
+
+.viewport:focus-visible {
+  outline: 2px solid $color-text-brand-heavy;
+  outline-offset: $spacing-4;
+}
+
+.grid {
+  --hour-height: #{$timetable-hour-height};
+  --header-height: #{$spacing-40};
+  --axis-inset: #{$spacing-12};
+  --axis-width: 62px;
+  --day-width: 120px;
+  --schedule-card-sticky-top: calc(var(--header-height) + #{$spacing-4});
+  --grid-line: #{$timetable-grid-line};
+  display: grid;
+  min-width: calc(var(--axis-width) + var(--days) * var(--day-width));
+  grid-template-columns: var(--axis-width) repeat(var(--days), minmax(var(--day-width), 1fr));
+  grid-template-rows: var(--header-height) calc(var(--hours) * var(--hour-height) + 2 * var(--axis-inset));
+}
+
+.corner,
+.day {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid var(--grid-line);
+  background: $color-surface-subtle;
+  color: $color-text;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.corner,
+.timeAxis {
+  position: sticky;
+  left: 0;
+}
+
+.corner {
+  z-index: 3;
+  font-weight: 600;
+}
+
+.corner,
+.day,
+.timeAxis,
+.dayColumn {
+  border-inline-end: 1px solid var(--grid-line);
+}
+
+.day:has(+ .timeAxis),
+.dayColumn:last-child {
+  border-inline-end: 0;
+}
+
+.timeAxis,
+.dayColumn {
+  background-image:
+    repeating-linear-gradient(to bottom, var(--grid-line) 0 1px, transparent 1px var(--hour-height)),
+    repeating-linear-gradient(to bottom, $color-border-subtle 0 1px, transparent 1px calc(var(--hour-height) / 2));
+  background-size: 100% calc(var(--hours) * var(--hour-height) + 1px);
+  background-position: 0 var(--axis-inset);
+  background-repeat: no-repeat;
+}
+
+.dayColumn {
+  position: relative;
+}
+
+.timeAxis {
+  z-index: 1;
+  background-color: $color-surface-subtle;
+  color: $color-text;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeAxis span {
+  position: absolute;
+  top: calc(var(--axis-inset) + var(--time-offset) * var(--hour-height));
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding-inline: $spacing-4;
+  background: $color-surface-subtle;
+}
+
+.timeAxis .halfHour {
+  color: color-mix(in srgb, $color-text-subtle 80%, $color-text);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.block {
+  position: absolute;
+  inset-inline: $spacing-4;
+  top: calc(var(--axis-inset) + var(--start-offset) * var(--hour-height) + 1px);
+  height: max(1px, calc(var(--duration) * var(--hour-height) - 2px));
+}
+
+@media (max-width: 640px) {
+  .scrollHint {
+    display: block;
+  }
+
+  .viewport {
+    max-height: $timetable-mobile-viewport-height;
+  }
+
+  .grid {
+    --axis-width: 46px;
+  }
+
+  .day span {
+    display: none;
+  }
+}

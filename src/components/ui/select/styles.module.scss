@@ -1,0 +1,22 @@
+.select {
+  width: 100%;
+  height: 44px;
+  padding-inline: $spacing-12 $spacing-32;
+  border: 1px solid $color-border;
+  border-radius: $radius-8;
+  background: $color-surface;
+  color: $color-text;
+  font-size: 16px;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, $color-text-subtle 50%),
+    linear-gradient(135deg, $color-text-subtle 50%, transparent 50%);
+  background-position: right 16px center, right 11px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.select:focus-visible {
+  outline: 2px solid $color-text-brand-heavy;
+  outline-offset: 2px;
+}

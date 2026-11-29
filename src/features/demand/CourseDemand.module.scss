@@ -1,0 +1,130 @@
+.panel {
+  display: grid;
+  gap: $spacing-16;
+  min-width: 0;
+  padding: $spacing-24;
+  border: 1px solid $color-border;
+  border-radius: $radius-16;
+  background: $color-surface;
+}
+
+.savedHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-10 $spacing-16;
+}
+
+.savedHeader .savedHeading {
+  font-weight: 700;
+}
+
+.savedHeader .requestButton {
+  min-height: 44px;
+  border-radius: $radius-12;
+}
+
+.savedHeader .requestButton:focus-visible {
+  outline: 2px solid $color-text-brand-heavy;
+  outline-offset: 2px;
+}
+
+.availabilityDialog {
+  --dialog-width: 460px;
+}
+
+.distribution {
+  display: grid;
+  gap: $spacing-20;
+  min-width: 0;
+}
+
+.muted {
+  color: $color-text-subtle;
+}
+
+.saved {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-8;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saved li {
+  display: flex;
+  align-items: center;
+  gap: $spacing-4;
+  padding-inline-start: $spacing-12;
+  border-radius: $radius-8;
+  background: $color-surface-subtle;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.savedWish {
+  display: grid;
+  gap: $spacing-4;
+  padding-block: $spacing-8;
+}
+
+.savedWish span {
+  font-size: 12px;
+}
+
+.comparison summary {
+  width: fit-content;
+  padding-block: $spacing-4;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.comparisonBody {
+  display: grid;
+  gap: $spacing-12;
+  margin-top: $spacing-12;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table thead {
+  background: $color-surface-subtle;
+}
+
+.table th,
+.table td {
+  padding: $spacing-10 $spacing-12;
+  border-bottom: 1px solid $color-border-subtle;
+}
+
+.table th span {
+  display: inline-block;
+}
+
+.table th:last-child,
+.table td:last-child {
+  text-align: right;
+}
+
+.requested {
+  background: $color-surface-brand-subtle;
+}
+
+@media (max-width: 640px) {
+  .panel {
+    padding: $spacing-16;
+  }
+
+  .table th,
+  .table td {
+    padding-inline: $spacing-6;
+  }
+}

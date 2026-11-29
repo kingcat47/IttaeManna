@@ -1,0 +1,96 @@
+.programs {
+  display: grid;
+  gap: $spacing-16;
+}
+
+.header {
+  display: grid;
+  grid-template-columns: 1fr minmax(200px, 280px);
+  align-items: center;
+  gap: $spacing-16;
+}
+
+.meta {
+  color: $color-text-subtle;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: $spacing-16;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: $radius-16;
+  border: 1px solid $color-border;
+  background: $color-surface;
+  color: $color-text;
+  text-decoration: none;
+}
+
+.card:hover {
+  border-color: $color-surface-brand;
+  background: $color-surface-brand-subtle;
+}
+
+.card:focus-visible {
+  outline: 2px solid $color-text-brand-heavy;
+  outline-offset: 2px;
+}
+
+.cardMedia {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  background: $color-surface-brand-subtle;
+  color: $color-text-brand-heavy;
+}
+
+.cardPhoto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cardText {
+  display: grid;
+  gap: $spacing-4;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: $spacing-14 $spacing-16 $spacing-16;
+}
+
+.empty {
+  padding: $spacing-24;
+  border: 1px solid $color-border;
+  border-radius: $radius-16;
+}
+
+@media (max-width: 920px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .header {
+    grid-template-columns: 1fr;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $spacing-12;
+  }
+
+  .cardText {
+    padding: $spacing-12;
+  }
+}

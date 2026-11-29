@@ -1,0 +1,232 @@
+.schedule {
+  display: grid;
+  min-width: 0;
+  gap: $spacing-20;
+}
+
+.toolbar .title {
+  font-weight: 700;
+}
+
+.toolbar,
+.links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: $spacing-10 $spacing-16;
+}
+
+.toolbar {
+  justify-content: space-between;
+}
+
+.meta {
+  color: $color-text-subtle;
+}
+
+.courseName {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: $color-text;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.courseName:focus-visible {
+  outline: 2px solid $color-text-brand-heavy;
+  outline-offset: 2px;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.listView summary {
+  width: fit-content;
+  padding: $spacing-4 0;
+  color: $color-text;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.listView[open] summary {
+  margin-bottom: $spacing-8;
+}
+
+.tableWrap table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+}
+
+.tableWrap th,
+.tableWrap td {
+  padding: $spacing-10 $spacing-8;
+  border-bottom: 1px solid $color-border-subtle;
+}
+
+.tableWrap thead {
+  background: $color-surface-subtle;
+}
+
+.tableWrap td {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.links {
+  font-size: 14px;
+}
+
+.links a {
+  color: $color-text-brand-heavy;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.empty {
+  padding: $spacing-20 $spacing-12;
+  text-align: center;
+}
+
+.dialog dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $spacing-12;
+  margin: $spacing-16 0;
+}
+
+.dialog dt {
+  color: $color-text-subtle;
+  font-size: 14px;
+}
+
+.dialog dd {
+  margin: $spacing-4 0 0;
+}
+
+.groupDialog {
+  --dialog-width: 560px;
+}
+
+.groupHeading {
+  display: grid;
+  gap: $spacing-4;
+}
+
+.groupCourses {
+  display: grid;
+  gap: $spacing-8;
+  max-height: 56dvh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  margin: $spacing-16 0;
+  padding: 0;
+  list-style: none;
+}
+
+.groupCourse {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  align-items: center;
+  gap: $spacing-12;
+  width: 100%;
+  padding: $spacing-10 $spacing-12;
+  border: 1px solid $color-border;
+  border-radius: $radius-12;
+  background: $color-surface;
+  color: $color-text;
+  text-align: left;
+  cursor: pointer;
+}
+
+.groupCourse:hover {
+  background: $color-surface-subtle;
+}
+
+.groupCourse:focus-visible {
+  outline: 2px solid $color-text-brand-heavy;
+  outline-offset: -2px;
+}
+
+.groupCourseInfo {
+  display: grid;
+  gap: $spacing-4;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.groupTime {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.groupAudience {
+  display: flex;
+  align-items: center;
+  gap: $spacing-6;
+  font-size: 12px;
+}
+
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 640px) {
+  .groupCourse {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: $spacing-4 $spacing-8;
+  }
+
+  .groupCourse > svg {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .tableWrap thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tableWrap tbody {
+    display: grid;
+    gap: $spacing-8;
+  }
+
+  .tableWrap tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $spacing-8 $spacing-12;
+    padding: $spacing-12;
+    border-radius: $radius-8;
+    background: $color-surface-subtle;
+  }
+
+  .tableWrap th,
+  .tableWrap td {
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  .tableWrap th {
+    grid-column: 1 / -1;
+  }
+
+  .tableWrap td::before {
+    display: block;
+    color: $color-text-subtle;
+    font-size: 12px;
+    content: attr(data-label) / "";
+  }
+}

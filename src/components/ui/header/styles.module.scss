@@ -30,6 +30,11 @@
   gap: $spacing-40;
 }
 
+.logoLink {
+  color: $color-text;
+  text-decoration: none;
+}
+
 .items{
     display: flex;
     flex-direction: row;

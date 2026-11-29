@@ -1,0 +1,23 @@
+.wordmark {
+  display: inline-block;
+  color: $color-text;
+  font-family: "Dongle", "Pretendard", sans-serif;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  vertical-align: middle;
+  transform: translateY(0.035em);
+}
+
+.accent {
+  color: $color-text-brand-heavy;
+  font-family: inherit;
+}
+
+@media (max-width: 640px) {
+  .wordmark {
+    font-size: 35px;
+  }
+}

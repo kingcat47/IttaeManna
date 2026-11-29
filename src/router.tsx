@@ -8,11 +8,8 @@ const Router = createBrowserRouter([
     element: <RootLayout />,
     children: [
       { path: "/", element: <Home /> },
+      { path: "/auth/login", element: <LoginPage /> },
     ],
-  },
-  {
-    path: "/auth/login",
-    element: <LoginPage />,
   },
 ]);
 

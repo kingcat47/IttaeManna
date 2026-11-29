@@ -1,0 +1,23 @@
+.dialog {
+  width: min(calc(100% - $spacing-32), var(--dialog-width, 480px));
+  max-width: none;
+  max-height: calc(100dvh - $spacing-32);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: $spacing-24;
+  border: 1px solid $color-border;
+  border-radius: $radius-16;
+  background: $color-surface;
+  color: $color-text;
+  scrollbar-width: thin;
+}
+
+.dialog::backdrop {
+  background: rgba($color-black, 0.4);
+}
+
+@media (max-width: 640px) {
+  .dialog {
+    padding: $spacing-16;
+  }
+}

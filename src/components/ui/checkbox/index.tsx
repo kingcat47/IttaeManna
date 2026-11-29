@@ -34,6 +34,7 @@ export interface CheckboxProps
   description?: ReactNode;
   error?: ReactNode;
   size?: CheckboxSize;
+  appearance?: "box" | "tile";
   className?: string;
 }
 
@@ -51,6 +52,7 @@ export default function Checkbox(props: CheckboxProps) {
     description,
     error,
     size = "md",
+    appearance = "box",
     className,
     ...rest
   } = props;
@@ -94,6 +96,7 @@ export default function Checkbox(props: CheckboxProps) {
   const rootClassName = [
     s.wrapper,
     s[size],
+    appearance === "tile" ? s.tile : undefined,
     disabled ? s.disabled : undefined,
     error ? s.error : undefined,
     className,
