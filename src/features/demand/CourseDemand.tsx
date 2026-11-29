@@ -4,12 +4,13 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button, Dialog, Typo } from "@/components/ui";
 import CourseSchedule from "../courses/CourseSchedule";
-import { formatDays, source, type CourseCatalog } from "../courses/catalog";
+import { formatDays, type CourseCatalog } from "../courses/catalog";
 import { halfHourStarts } from "../courses/scheduleTime";
 import AvailabilityForm from "./AvailabilityForm";
 import DemandTimetable from "./DemandTimetable";
+import { requestDemand } from "./api";
 import {
-  anyAudience, categoryAudiences, compareSchedule, slotKey, wishAudienceLabel, wishPeriod,
+  anyAudience, categoryAudiences, compareSchedule, slotKey, wishAudienceLabel, wishPeriod, wishWindowKey,
   type Demand, type Slot,
 } from "./model";
 import s from "./CourseDemand.module.scss";
@@ -24,21 +25,6 @@ interface CourseDemandProps {
   onDraftChange: (draft: Slot | null) => void;
 }
 
-async function requestDemand(user: User | null, method = "GET", slot?: Slot, signal?: AbortSignal): Promise<Demand> {
-  const headers = new Headers();
-  if (user) headers.set("Authorization", `Bearer ${await user.getIdToken()}`);
-  if (slot) headers.set("Content-Type", "application/json");
-  const response = await fetch("/api/demand", {
-    method,
-    headers,
-    signal,
-    body: slot && JSON.stringify(slot),
-  });
-  const data = await response.json().catch(() => null);
-  if (!response.ok || !data) throw new Error(data?.message || "응답을 불러오지 못했어요. 다시 시도해 주세요.");
-  return data;
-}
-
 export default function CourseDemand({ user, catalog, category, time, timeFilter, draft, onDraftChange }: CourseDemandProps) {
   const navigate = useNavigate();
   const [demand, setDemand] = useState<Demand | null>(null);
@@ -51,7 +37,8 @@ export default function CourseDemand({ user, catalog, category, time, timeFilter
   const audiences = categoryAudiences(catalog.courses, category).filter((audience) => audience !== anyAudience);
   const selected = draft && { ...draft, audience: draft.audience ?? anyAudience };
   const own = demand?.own.filter((slot) => slot.category === category) ?? [];
-  const rows = compareSchedule(category, demand?.counts ?? [], catalog.courses);
+  const regularCourses = catalog.courses.filter((course) => course.kind === "regular" && course.category === category);
+  const rows = compareSchedule(category, demand?.counts ?? [], regularCourses);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -83,7 +70,7 @@ export default function CourseDemand({ user, catalog, category, time, timeFilter
     setPending(true);
     setFeedback(undefined);
     try {
-      setDemand(await requestDemand(user, method, slot));
+      setDemand(await requestDemand(user, method, slot, undefined, catalog.referenceDate));
       setFeedback({ text: method === "PUT" ? "희망 시간을 제출했어요." : "희망 시간을 취소했어요.", method });
       return true;
     } catch (error) {
@@ -100,6 +87,7 @@ export default function CourseDemand({ user, catalog, category, time, timeFilter
       navigate("/auth/login", {
         state: {
           availabilityCategory: selected.category,
+          referenceDate: catalog.referenceDate,
           availabilityDays: selected.days,
           availabilityTime: selected.time,
           availabilityEndTime: selected.endTime,
@@ -184,30 +172,32 @@ export default function CourseDemand({ user, catalog, category, time, timeFilter
                 ? <Typo as="p" variant="subtext" className={s.muted}>시연용 가상 응답</Typo>
                 : undefined}
         />
-        <details className={s.comparison}>
+        {regularCourses.length > 0 && <details className={s.comparison}>
           <summary>전체 반 요일 조합별 기존 편성 비교</summary>
           <div className={s.comparisonBody}>
-            <Typo as="p" variant="subtext" className={s.muted}>기존 편성은 {source.month} 공개 강좌표 기준</Typo>
+            <Typo as="p" variant="subtext" className={s.muted}>
+              {catalog.referenceDate} 기준 정규 강좌 중 요일 조합이 같고 수업 전체가 희망 시간 안에 들어오는 강좌를 집계해요.
+            </Typo>
             <table className={s.table} aria-label={category + " 요일 조합별 희망 응답"}>
               <thead>
                 <tr>
-                  <th scope="col">요일 · 시작</th>
+                  <th scope="col">요일 · 시간대</th>
                   <th scope="col">기존 편성</th>
                   <th scope="col" aria-sort="descending">희망 응답</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={slotKey(row)} className={row.responses > 0 ? s.requested : undefined}>
-                    <th scope="row"><span>{formatDays(row.days)}</span> <span>{row.time}</span></th>
-                    <td>{row.classes > 0 ? `${row.classes}개 · 정원 ${row.capacity}명` : "편성 없음"}</td>
+                  <tr key={wishWindowKey(row)} className={row.responses > 0 ? s.requested : undefined}>
+                    <th scope="row"><span>{formatDays(row.days)}</span> <span>{wishPeriod(row)}{!row.endTime && " (종료 미등록)"}</span></th>
+                    <td>{!row.endTime ? "—" : row.classes > 0 ? `${row.classes}개 · 정원 ${row.capacity}명` : "맞는 강좌 없음"}</td>
                     <td>{demand ? <strong>{row.responses}건</strong> : "—"}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </details>
+        </details>}
       </section>
     </>
   );

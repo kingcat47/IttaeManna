@@ -1,12 +1,16 @@
 import { ChevronRight } from "lucide-react";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Button, Dialog, ScheduleSwatch, Typo } from "@/components/ui";
-import { formatDays, source, type Course, type CourseCatalog } from "./catalog";
+import { courseKinds, formatDays, ongoingEndDate, source, type Course, type CourseCatalog } from "./catalog";
 import { timeToMinutes } from "./scheduleTime";
 import WeeklyTimetable, { type TimetableGroup } from "./WeeklyTimetable";
 import s from "./CourseSchedule.module.scss";
 
 const formatFee = new Intl.NumberFormat("ko-KR");
+
+function feeLabel(fee: Course["fee"]) {
+  return fee === null ? "미표기" : `${formatFee.format(fee)}원`;
+}
 
 interface CourseScheduleProps {
   catalog: CourseCatalog;
@@ -23,7 +27,10 @@ export default function CourseSchedule({ catalog, category, time, timeFilter }: 
   const categoryCourses = catalog.courses.filter((course) => course.category === category);
   const from = time ? timeToMinutes(time) : null;
   const visibleCourses = from === null ? categoryCourses : categoryCourses.filter((course) => timeToMinutes(course.time) >= from);
-  const showWeekend = categoryCourses.some((course) => /[토일]/.test(course.days));
+  const regularCourses = visibleCourses.filter((course) => course.kind === "regular");
+  const specialCourses = visibleCourses.filter((course) => course.kind !== "regular");
+  const hasRegular = categoryCourses.some((course) => course.kind === "regular");
+  const showWeekend = categoryCourses.some((course) => course.kind === "regular" && /[토일]/.test(course.days));
 
   useEffect(() => {
     if (!selected && !group) return;
@@ -38,44 +45,24 @@ export default function CourseSchedule({ catalog, category, time, timeFilter }: 
   return (
     <section className={s.schedule} aria-labelledby={headingId}>
       <header className={s.toolbar}>
-        <Typo as="h2" id={headingId} variant="headline" className={s.title}>주간 시간표</Typo>
+        <Typo as="h2" id={headingId} variant="headline" className={s.title}>{hasRegular ? "주간 시간표" : "특강·단체 공개 강좌"}</Typo>
         {timeFilter}
       </header>
       {visibleCourses.length === 0 && <Typo as="p" className={s.empty} role="status">조건에 맞는 강좌가 없어요.</Typo>}
-      <WeeklyTimetable courses={visibleCourses} showWeekend={showWeekend} labelledBy={headingId}
-        onSelect={setSelected} onGroupSelect={setGroup} />
-      {visibleCourses.length > 0 && (
+      {hasRegular && <WeeklyTimetable courses={regularCourses} showWeekend={showWeekend} labelledBy={headingId}
+        onSelect={setSelected} onGroupSelect={setGroup} />}
+      {regularCourses.length > 0 && (
         <details className={s.listView}>
           <summary>강좌 목록으로 보기</summary>
-          <div className={s.tableWrap}>
-            <table aria-label="공개 강좌 시간표" role="table">
-              <thead role="rowgroup">
-                <tr role="row">
-                  <th role="columnheader" scope="col">강좌</th>
-                  <th role="columnheader" scope="col">강습시간</th>
-                  <th role="columnheader" scope="col">요일</th>
-                  <th role="columnheader" scope="col">대상</th>
-                  <th role="columnheader" scope="col">정원</th>
-                  <th role="columnheader" scope="col">수강료</th>
-                </tr>
-              </thead>
-              <tbody role="rowgroup">
-                {visibleCourses.map((course) => (
-                  <tr key={course.id} role="row">
-                    <th role="rowheader" scope="row">
-                      <button type="button" className={s.courseName} onClick={() => setSelected(course)}>{course.name}</button>
-                    </th>
-                    <td role="cell" data-label="강습시간">{course.period.replace("-", "–")}</td>
-                    <td role="cell" data-label="요일">{formatDays(course.days)}</td>
-                    <td role="cell" data-label="대상">{course.audience}</td>
-                    <td role="cell" data-label="정원">{course.capacity}명</td>
-                    <td role="cell" data-label="수강료">{formatFee.format(course.fee)}원</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <CourseList courses={regularCourses} title="정규 공개 강좌" onSelect={setSelected} />
         </details>
+      )}
+      {specialCourses.length > 0 && (
+        <div className={s.listView}>
+          {hasRegular && <Typo as="h3" variant="bodyLarge">특강·단체 공개 강좌</Typo>}
+          <Typo as="p" variant="subtext" className={s.meta}>실제 강습 날짜와 신청 대상은 센터 공지를 확인하세요.</Typo>
+          <CourseList courses={specialCourses} title="특강·단체 공개 강좌" onSelect={setSelected} />
+        </div>
       )}
       <div className={s.links}>
         <a href={source.officialSchedule}>센터 공식 시간표</a>
@@ -92,11 +79,13 @@ export default function CourseSchedule({ catalog, category, time, timeFilter }: 
           <>
             <Typo as="h2" id={detailTitle} variant="headline" tabIndex={-1}>{selected.name}</Typo>
             <dl>
-              <div><dt>요일</dt><dd>{formatDays(selected.days)}</dd></div>
+              {selected.kind !== "regular" && <div><dt>강좌 유형</dt><dd>{courseKinds[selected.kind]}</dd></div>}
+              <div><dt>요일</dt><dd>{selected.sourceDays ?? formatDays(selected.days)}</dd></div>
               <div><dt>강습시간</dt><dd>{selected.period.replace("-", "–")}</dd></div>
-              <div><dt>대상</dt><dd>{selected.audience}</dd></div>
+              <div><dt>대상</dt><dd>{selected.audience || "미표기"}</dd></div>
               <div><dt>정원</dt><dd>{selected.capacity}명</dd></div>
-              <div><dt>수강료</dt><dd>{formatFee.format(selected.fee)}원</dd></div>
+              <div><dt>수강료</dt><dd>{feeLabel(selected.fee)}</dd></div>
+              <div><dt>자료 유효기간</dt><dd>{selected.startDate} ~ {selected.endDate === ongoingEndDate ? "종료일 미정" : selected.endDate}</dd></div>
             </dl>
             <div className={s.links}>
               {group && (
@@ -137,5 +126,34 @@ export default function CourseSchedule({ catalog, category, time, timeFilter }: 
         )}
       </Dialog>
     </section>
+  );
+}
+
+function CourseList({ courses, title, onSelect }: { courses: Course[]; title: string; onSelect: (course: Course) => void }) {
+  return (
+    <div className={s.tableWrap}>
+      <table aria-label={title} role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            {["강좌", "강습시간", "요일", "대상", "정원", "수강료"].map((label) =>
+              <th key={label} role="columnheader" scope="col">{label}</th>)}
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {courses.map((course) => (
+            <tr key={course.id} role="row">
+              <th role="rowheader" scope="row">
+                <button type="button" className={s.courseName} onClick={() => onSelect(course)}>{course.name}</button>
+              </th>
+              <td role="cell" data-label="강습시간">{course.period.replace("-", "–")}</td>
+              <td role="cell" data-label="요일">{course.sourceDays ?? formatDays(course.days)}</td>
+              <td role="cell" data-label="대상">{course.audience || "미표기"}</td>
+              <td role="cell" data-label="정원">{course.capacity}명</td>
+              <td role="cell" data-label="수강료">{feeLabel(course.fee)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

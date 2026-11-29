@@ -1,0 +1,17 @@
+.info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-12 $spacing-24;
+}
+
+.date {
+  display: flex;
+  align-items: center;
+  gap: $spacing-8;
+  white-space: nowrap;
+}
+
+.meta {
+  color: $color-text-subtle;
+}

@@ -53,6 +53,10 @@ export function slotKey(slot: Slot) {
   return JSON.stringify([slot.category, slot.days, slot.time, slot.audience ?? null]);
 }
 
+export function wishWindowKey({ category, days, time, endTime }: Slot) {
+  return JSON.stringify([category, days, time, endTime ?? null]);
+}
+
 export function wishPeriod(slot: Slot) {
   return slot.endTime ? `${slot.time}–${slot.endTime}` : slot.time;
 }
@@ -82,22 +86,35 @@ export function isSlot(value: unknown): value is Slot {
 }
 
 export function compareSchedule(category: string, counts: CountedSlot[], courses: Course[]) {
-  const slots = new Map<string, ScheduleRow>();
+  const scheduled = new Map<string, ScheduleRow & { endTime: string }>();
 
-  for (const { days, time, capacity } of courses.filter((course) => course.category === category)) {
-    const key = slotKey({ category, days, time });
-    const row = slots.get(key) ?? { category, days, time, classes: 0, capacity: 0, responses: 0 };
+  for (const { days, time, period, capacity } of courses.filter((course) => course.category === category)) {
+    const endTime = period.split("-")[1];
+    if (!endTime || !isClockTime(endTime) || endTime <= time) continue;
+    const key = wishWindowKey({ category, days, time, endTime });
+    const row = scheduled.get(key) ?? { category, days, time, endTime, classes: 0, capacity: 0, responses: 0 };
     row.classes++;
     row.capacity += capacity;
-    slots.set(key, row);
+    scheduled.set(key, row);
   }
 
-  for (const slot of counts.filter((item) => item.category === category)) {
-    const key = slotKey(slot);
-    slots.set(key, { classes: 0, capacity: 0, ...slots.get(key), ...slot });
-  }
+  const covered = new Set<ScheduleRow>();
+  const wishes = counts.filter((slot) => slot.category === category).map((slot): ScheduleRow => {
+    const row = { ...slot, classes: 0, capacity: 0 };
+    const endTime = slot.endTime;
+    if (!endTime) return row;
+    for (const course of scheduled.values()) {
+      if (course.days !== slot.days || course.time < slot.time || course.endTime > endTime) continue;
+      row.classes += course.classes;
+      row.capacity += course.capacity;
+      covered.add(course);
+    }
+    return row;
+  });
 
-  return Array.from(slots.values()).sort((a, b) =>
-    b.responses - a.responses || a.time.localeCompare(b.time) || a.days.localeCompare(b.days, "ko"),
+  const unmatched = [...scheduled.values()].filter((course) => !covered.has(course));
+  return [...wishes, ...unmatched].sort((a, b) =>
+    b.responses - a.responses || a.time.localeCompare(b.time) || a.days.localeCompare(b.days, "ko")
+      || (a.endTime ?? "").localeCompare(b.endTime ?? ""),
   );
 }

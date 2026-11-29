@@ -1,98 +1,113 @@
+import { readFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { resolve } from "node:path";
 import type { Plugin } from "vite";
-import { localCatalog, source, type Course, type CourseCatalog } from "../src/features/courses/catalog";
+import { isCatalogDate, makeCourseCatalog, source, type Course, type CourseCatalog } from "../src/features/courses/catalog";
+import { normalizeCourse, type RawCourse } from "./normalizeCourse";
 
-const endpoint = "https://api.odcloud.kr/api/15118652/v1/uddi:e5d74ab9-8201-45ad-8137-e43826f6fc2f";
-const pageSize = 100;
+const endpoint = "https://api.odcloud.kr/api/15118652/v1/uddi:504fe1b0-4573-44bd-b462-b8ff92b2fc90";
+const pageSize = 1000;
+const parallelPages = 5;
 
-type PortalRow = {
-  강좌번호: number | string;
-  종목: string;
-  강좌명: string;
-  수강월: string;
-  시작종료시간: string;
-  수강요일: string;
-  수강대상: string;
-  정원: number;
-  수강료: number;
-};
+type PortalPage = { data: RawCourse[]; totalCount: number; page: number; perPage: number; currentCount: number };
+export type GetCourseCatalog = (referenceDate?: string) => Promise<CourseCatalog>;
 
-async function getPage(serviceKey: string, page: number) {
+async function getPage(serviceKey: string, page: number, perPage: number, signal: AbortSignal) {
   const url = new URL(endpoint);
   url.searchParams.set("page", String(page));
-  url.searchParams.set("perPage", String(pageSize));
-  url.searchParams.set("cond[수강월::EQ]", source.monthDate);
+  url.searchParams.set("perPage", String(perPage));
   const response = await fetch(url, {
     headers: { Authorization: `Infuser ${serviceKey}`, Accept: "application/json" },
-    signal: AbortSignal.timeout(5_000),
+    signal,
   });
   if (!response.ok) throw new Error("강좌 API 오류");
 
-  const data = await response.json() as { data: PortalRow[]; matchCount: number };
-  if (!Array.isArray(data.data) || !Number.isSafeInteger(data.matchCount) || data.matchCount < data.data.length
-    || data.data.some((row) => row.수강월 !== source.monthDate)) {
-    throw new Error("강좌 API 조회 범위가 일치하지 않음");
+  const result = await response.json() as PortalPage;
+  if (!result || !Array.isArray(result.data) || result.page !== page
+    || !Number.isSafeInteger(result.perPage) || result.perPage < 1 || result.perPage > perPage
+    || !Number.isSafeInteger(result.totalCount) || result.totalCount < 1
+    || result.currentCount !== result.data.length
+    || result.data.length !== Math.min(result.perPage, result.totalCount - (page - 1) * result.perPage)) {
+    throw new Error("강좌 API 페이지 정보 불일치");
   }
-  return data;
+  return result;
 }
 
-function toCourse(row: PortalRow): Course {
-  const period = row.시작종료시간?.trim();
-  if (!row.강좌번호 || !row.종목 || !row.강좌명 || !period || !/^\d{2}:\d{2}-\d{2}:\d{2}$/.test(period)
-    || typeof row.수강요일 !== "string" || typeof row.수강대상 !== "string"
-    || !Number.isFinite(row.정원) || !Number.isFinite(row.수강료)) {
-    throw new Error("강좌 API 응답에 필수 항목이 없음");
+async function loadPortalCourses(serviceKey: string) {
+  // The public specification exposes pagination. Apply the validity rules locally.
+  const signal = AbortSignal.timeout(15_000);
+  const first = await getPage(serviceKey, 1, pageSize, signal);
+  const pageCount = Math.ceil(first.totalCount / first.perPage);
+  const rows = [...first.data];
+  for (let page = 2; page <= pageCount; page += parallelPages) {
+    const batch = await Promise.all(Array.from({ length: Math.min(parallelPages, pageCount - page + 1) },
+      (_, index) => getPage(serviceKey, page + index, first.perPage, signal)));
+    for (const result of batch) {
+      if (result.totalCount !== first.totalCount || result.perPage !== first.perPage) {
+        throw new Error("강좌 API 조회 중 페이지 범위가 바뀜");
+      }
+      rows.push(...result.data);
+    }
   }
-  return {
-    id: String(row.강좌번호),
-    category: row.종목.trim(),
-    name: row.강좌명.trim(),
-    time: period.slice(0, 5),
-    period,
-    days: row.수강요일.split(",").map((day) => day.trim()).join(","),
-    audience: row.수강대상.trim(),
-    capacity: row.정원,
-    fee: row.수강료,
-  };
+
+  const serials = rows.flatMap((row) => typeof row?.일련번호 === "number" || typeof row?.일련번호 === "string" ? [String(row.일련번호)] : []);
+  if (rows.length !== first.totalCount || new Set(serials).size !== serials.length) {
+    throw new Error("강좌 API 조회 누락 또는 일련번호 중복");
+  }
+  const courses = rows.flatMap((row) => {
+    if (!row || typeof row !== "object") throw new Error("강좌 API 응답 형식 불일치");
+    const result = normalizeCourse(row);
+    return "course" in result ? [result.course] : [];
+  });
+  if (courses.length === 0) throw new Error("강좌 API에 유효한 레코드가 없음");
+  return courses;
 }
 
-async function loadPortalCatalog(serviceKey: string): Promise<CourseCatalog> {
-  const first = await getPage(serviceKey, 1);
-  const pageCount = Math.ceil(first.matchCount / pageSize);
-  if (!pageCount) throw new Error("해당 월 강좌 없음");
-  const rest = await Promise.all(Array.from({ length: pageCount - 1 }, (_, i) => getPage(serviceKey, i + 2)));
-  const courses = [first, ...rest].flatMap((page) => page.data.map(toCourse));
-  if (courses.length !== first.matchCount || new Set(courses.map((course) => course.id)).size !== courses.length) {
-    throw new Error("강좌 API 조회 결과가 불완전함");
-  }
-  courses.sort((a, b) => a.time.localeCompare(b.time) || a.id.localeCompare(b.id));
-  return { courses, origin: "portal" };
-}
+export function createCourseCatalog(serviceKey?: string): GetCourseCatalog {
+  let portalRequest: Promise<Course[] | null> | undefined;
+  let snapshotRequest: Promise<Course[]> | undefined;
+  let retryAfter = 0;
 
-export function createCourseCatalog(serviceKey?: string) {
-  let catalogRequest: Promise<CourseCatalog> | undefined;
-
-  return async () => {
-    if (serviceKey && !catalogRequest) {
-      catalogRequest = loadPortalCatalog(serviceKey).catch(() => {
-        catalogRequest = undefined;
-        return localCatalog;
+  return async (referenceDate = source.defaultDate) => {
+    if (serviceKey && !portalRequest && Date.now() >= retryAfter) {
+      portalRequest = loadPortalCourses(serviceKey).catch(() => {
+        portalRequest = undefined;
+        retryAfter = Date.now() + 60_000;
+        return null;
       });
     }
-    return catalogRequest ?? localCatalog;
+    const portal = await portalRequest;
+    if (portal) return makeCourseCatalog(portal, referenceDate, "portal");
+
+    snapshotRequest ??= readFile(resolve("public", source.snapshotPath), "utf8").then((text) => JSON.parse(text) as Course[])
+      .catch((error) => {
+        snapshotRequest = undefined;
+        throw error;
+      });
+    return makeCourseCatalog(await snapshotRequest, referenceDate, "snapshot");
   };
 }
 
-export function courseApi(getCatalog: () => Promise<CourseCatalog>): Plugin {
+export function courseApi(getCatalog: GetCourseCatalog): Plugin {
   async function handle(request: IncomingMessage, response: ServerResponse, next: () => void) {
-    if (request.url?.split("?")[0] !== "/api/courses") return next();
+    const url = new URL(request.url ?? "/", "http://localhost");
+    if (url.pathname !== "/api/courses") return next();
     if (request.method !== "GET") {
       response.writeHead(405, { Allow: "GET" }).end();
       return;
     }
-    const catalog = await getCatalog();
-    response.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
-    response.end(JSON.stringify(catalog));
+    const referenceDate = url.searchParams.get("date") ?? source.defaultDate;
+    const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
+    if (!isCatalogDate(referenceDate)) {
+      response.writeHead(400, headers).end(JSON.stringify({ message: "조회 기준일을 확인해 주세요." }));
+      return;
+    }
+    try {
+      const catalog = await getCatalog(referenceDate);
+      response.writeHead(200, headers).end(JSON.stringify(catalog));
+    } catch {
+      response.writeHead(503, headers).end(JSON.stringify({ message: "공개 강좌 자료를 불러오지 못했어요." }));
+    }
   }
 
   return {

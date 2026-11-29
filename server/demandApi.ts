@@ -4,10 +4,11 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { join } from "node:path";
 import type { Plugin } from "vite";
-import type { CourseCatalog } from "../src/features/courses/catalog";
+import { isCatalogDate, source } from "../src/features/courses/catalog";
+import type { GetCourseCatalog } from "./courseApi";
 import { formatTime, isClockTime, minutesPerHour, scheduleEnd, scheduleStart, timeToMinutes } from "../src/features/courses/scheduleTime";
 import {
-  anyAudience, categoryAudiences, hasValidWishPeriod, isSlot, slotKey,
+  anyAudience, categoryAudiences, hasValidWishPeriod, isSlot, slotKey, wishWindowKey,
   type CountedDaySlot, type CountedSlot, type Demand, type Slot,
 } from "../src/features/demand/model";
 import { mockDemandAccounts } from "./mocks/demand";
@@ -44,7 +45,7 @@ function countDayPeriods({ category, day, audience, events }: DayGroup): Counted
 
 export function demandApi(
   projectId: string | undefined,
-  getCatalog: () => Promise<CourseCatalog>,
+  getCatalog: GetCourseCatalog,
   useMockDemand = false,
 ): Plugin {
   const folder = useMockDemand
@@ -98,19 +99,19 @@ export function demandApi(
     for (const [account, slots] of accounts.entries()) {
       const accountSlots = new Set<string>();
       for (const slot of slots) {
-        const { category, days, time } = slot;
-        const key = slotKey({ category, days, time });
+        const { category, days, time, endTime } = slot;
+        const window = { category, days, time, endTime };
+        const key = wishWindowKey(window);
         if (!accountSlots.has(key)) {
           accountSlots.add(key);
-          const count = counts.get(key) ?? { category, days, time, responses: 0 };
+          const count = counts.get(key) ?? { ...window, responses: 0 };
           count.responses++;
           counts.set(key, count);
         }
 
         if (!isClockTime(time)) continue;
         const start = Math.max(scheduleStart, timeToMinutes(time));
-        const endTime = slot.endTime ?? "";
-        const end = Math.min(scheduleEnd, isClockTime(endTime) ? timeToMinutes(endTime) : start + minutesPerHour / 2);
+        const end = Math.min(scheduleEnd, endTime && isClockTime(endTime) ? timeToMinutes(endTime) : start + minutesPerHour / 2);
         if (end <= start) continue;
 
         for (const day of days.split(",")) {
@@ -132,7 +133,8 @@ export function demandApi(
   }
 
   async function handle(request: IncomingMessage, response: ServerResponse, next: () => void) {
-    if (request.url?.split("?")[0] !== "/api/demand") return next();
+    const url = new URL(request.url ?? "/", "http://localhost");
+    if (url.pathname !== "/api/demand") return next();
 
     const method = request.method;
     if (method !== "GET" && method !== "PUT" && method !== "DELETE") {
@@ -163,7 +165,9 @@ export function demandApi(
         if (!hasValidWishPeriod(input)) {
           return send(response, 400, { message: "06:00~22:00 사이에서 시작과 종료 시간을 30분 단위로 골라 주세요." });
         }
-        const { courses } = await getCatalog();
+        const referenceDate = url.searchParams.get("date") ?? source.defaultDate;
+        if (!isCatalogDate(referenceDate)) return send(response, 400, { message: "조회 기준일을 확인해 주세요." });
+        const { courses } = await getCatalog(referenceDate);
         if (!courses.some((course) => course.category === category)) {
           return send(response, 400, { message: "현재 종목 목록에서 선택해 주세요." });
         }
