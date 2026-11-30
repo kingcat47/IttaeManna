@@ -8,7 +8,7 @@ import { formatDays, type CourseCatalog } from "../courses/catalog";
 import { halfHourStarts } from "../courses/scheduleTime";
 import AvailabilityForm from "./AvailabilityForm";
 import DemandTimetable from "./DemandTimetable";
-import { requestDemand } from "./api";
+import { changeDemand, loadDemand } from "./api";
 import {
   anyAudience, categoryAudiences, compareSchedule, slotKey, wishAudienceLabel, wishPeriod, wishWindowKey,
   type Demand, type Slot,
@@ -42,7 +42,7 @@ export default function CourseDemand({ user, catalog, category, time, timeFilter
 
   useEffect(() => {
     const controller = new AbortController();
-    requestDemand(user ?? null, "GET", undefined, controller.signal)
+    loadDemand(user ?? null, controller.signal)
       .then((result) => {
         if (!controller.signal.aborted) setDemand(result);
       })
@@ -70,7 +70,7 @@ export default function CourseDemand({ user, catalog, category, time, timeFilter
     setPending(true);
     setFeedback(undefined);
     try {
-      setDemand(await requestDemand(user, method, slot, undefined, catalog.referenceDate));
+      setDemand(await changeDemand(user, method, slot, catalog.courses));
       setFeedback({ text: method === "PUT" ? "희망 시간을 제출했어요." : "희망 시간을 취소했어요.", method });
       return true;
     } catch (error) {

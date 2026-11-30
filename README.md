@@ -19,9 +19,20 @@ Node.js 22.18 이상에서 `node scripts/importBundangCourses.mjs "원본.csv" "
 
 [Firebase 웹 구글 로그인 안내](https://firebase.google.com/docs/auth/web/google-signin)
 
-강좌표와 집계는 공개됩니다. 희망 시간을 남기거나 취소할 때 서버에서 Firebase 토큰을 검증합니다. `.bansanghoe/demand-accounts.json`에는 프로젝트별 Firebase 계정 ID와 희망 시간만 저장하며, 같은 계정의 같은 종목·요일 조합·시작 시각은 한 건으로 집계됩니다.
+## 희망 시간 저장 (Firestore)
 
-`npm run build` 후 `npm run preview`에서도 저장 API를 사용할 수 있습니다. 정적 파일만 배포하면 의견 저장 API는 함께 배포되지 않습니다.
+희망 시간은 같은 Firebase 프로젝트의 Cloud Firestore `demand/{uid}` 문서에 브라우저에서 바로 저장하며, 집계도 브라우저에서 합니다. 별도 서버는 필요 없습니다. 문서에는 Firebase 계정 uid와 희망 시간만 들어가고, 같은 계정의 같은 종목·요일 조합·시작 시각은 한 건으로 집계됩니다. 공개 집계를 위해 읽기는 누구나 가능하고, 쓰기는 구글로 로그인한 본인 문서만 가능합니다.
+
+1. Firebase 콘솔 → Firestore Database → 데이터베이스 만들기(프로덕션 모드)
+2. 규칙 탭에 저장소 루트의 `firestore.rules` 내용을 붙여 넣고 게시합니다.
+
+## Vercel 배포
+
+1. Vercel 프로젝트 Settings → Environment Variables에 `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`를 넣고 다시 배포합니다. `VITE_` 값은 빌드할 때 들어가므로 바꾼 뒤에는 꼭 재배포해야 합니다.
+2. Firebase Authentication 승인된 도메인에 Vercel 주소(예: `ittaemanna.vercel.app`)를 추가합니다.
+3. `vercel.json`이 모든 경로를 `index.html`로 보내므로 `/auth/login`에서 새로고침해도 됩니다.
+
+배포본의 강좌 목록은 `public/data`의 공개본 JSON을 사용합니다. 공공데이터 API(`DATA_GO_KR_SERVICE_KEY`)는 `npm run dev`/`preview`에서만 사용합니다.
 
 ## 사용한 React 템플릿
 
