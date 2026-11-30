@@ -168,9 +168,7 @@ export default function CourseDemand({ user, catalog, category, time, timeFilter
             ? <Typo as="p" variant="subtext" role="alert">{loadError}</Typo>
             : !demand?.dailyCounts && refreshing
               ? <Typo as="p" variant="subtext" role="status">희망 시간 분포를 불러오고 있어요.</Typo>
-              : demand?.isMock
-                ? <Typo as="p" variant="subtext" className={s.muted}>시연용 가상 응답</Typo>
-                : undefined}
+              : undefined}
         />
         {regularCourses.length > 0 && <details className={s.comparison}>
           <summary>전체 반 요일 조합별 기존 편성 비교</summary>

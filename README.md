@@ -23,10 +23,6 @@ Node.js 22.18 이상에서 `node scripts/importBundangCourses.mjs "원본.csv" "
 
 `npm run build` 후 `npm run preview`에서도 저장 API를 사용할 수 있습니다. 정적 파일만 배포하면 의견 저장 API는 함께 배포되지 않습니다.
 
-## 가상 응답으로 화면 확인
-
-`npm run dev:mock`으로 실행하면 `server/mocks/demand.ts`의 시연용 응답이 실제 집계 로직을 거쳐 표시됩니다. 이 모드에서 새로 등록한 희망 시간은 `.bansanghoe/mock`에 저장됩니다.
-
 ## 사용한 React 템플릿
 
 백엔드 개발자가 협업 전 프론트엔드 구조에 익숙해질 수 있도록 만든 템플릿.

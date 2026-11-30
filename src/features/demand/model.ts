@@ -41,7 +41,6 @@ export interface Demand {
   counts: CountedSlot[];
   dailyCounts: CountedDaySlot[];
   own: Slot[];
-  isMock?: boolean;
 }
 
 interface ScheduleRow extends CountedSlot {

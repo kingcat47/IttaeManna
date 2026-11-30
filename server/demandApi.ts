@@ -11,7 +11,6 @@ import {
   anyAudience, categoryAudiences, hasValidWishPeriod, isSlot, slotKey, wishWindowKey,
   type CountedDaySlot, type CountedSlot, type Demand, type Slot,
 } from "../src/features/demand/model";
-import { mockDemandAccounts } from "./mocks/demand";
 
 type Responses = Record<string, Slot[]>;
 type DayGroup = Pick<CountedDaySlot, "category" | "day" | "audience"> & {
@@ -46,13 +45,9 @@ function countDayPeriods({ category, day, audience, events }: DayGroup): Counted
 export function demandApi(
   projectId: string | undefined,
   getCatalog: GetCourseCatalog,
-  useMockDemand = false,
 ): Plugin {
-  const folder = useMockDemand
-    ? join(process.cwd(), ".bansanghoe", "mock")
-    : process.env.BANSANGHOE_DATA_DIR || join(process.cwd(), ".bansanghoe");
+  const folder = process.env.BANSANGHOE_DATA_DIR || join(process.cwd(), ".bansanghoe");
   const file = join(folder, "demand-accounts.json");
-  const mockAccounts = useMockDemand ? mockDemandAccounts() : {};
   const name = "bansanghoe:" + projectId;
   const auth = projectId
     ? getAuth(getApps().find((app) => app.name === name) ?? initializeApp({ projectId }, name))
@@ -95,7 +90,7 @@ export function demandApi(
   function summarize(data: Responses, accountId?: string): Demand {
     const counts = new Map<string, CountedSlot>();
     const dayGroups = new Map<string, DayGroup>();
-    const accounts = [...Object.values(data), ...Object.values(mockAccounts)];
+    const accounts = Object.values(data);
     for (const [account, slots] of accounts.entries()) {
       const accountSlots = new Set<string>();
       for (const slot of slots) {
@@ -128,7 +123,6 @@ export function demandApi(
       counts: [...counts.values()],
       dailyCounts: [...dayGroups.values()].flatMap(countDayPeriods),
       own: accountId ? data[accountId] ?? [] : [],
-      ...(useMockDemand && { isMock: true }),
     };
   }
 
