@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { resolve } from "node:path";
 import type { Plugin } from "vite";
-import { isCatalogDate, makeCourseCatalog, source, type Course, type CourseCatalog } from "../src/features/courses/catalog";
+import { isCatalogDate, makeCourseCatalog, source, todayDate, type Course, type CourseCatalog } from "../src/features/courses/catalog";
 import { normalizeCourse, type RawCourse } from "./normalizeCourse";
 
 const endpoint = "https://api.odcloud.kr/api/15118652/v1/uddi:504fe1b0-4573-44bd-b462-b8ff92b2fc90";
@@ -68,7 +68,7 @@ export function createCourseCatalog(serviceKey?: string): GetCourseCatalog {
   let snapshotRequest: Promise<Course[]> | undefined;
   let retryAfter = 0;
 
-  return async (referenceDate = source.defaultDate) => {
+  return async (referenceDate = todayDate()) => {
     if (serviceKey && !portalRequest && Date.now() >= retryAfter) {
       portalRequest = loadPortalCourses(serviceKey).catch(() => {
         portalRequest = undefined;
@@ -96,7 +96,7 @@ export function courseApi(getCatalog: GetCourseCatalog): Plugin {
       response.writeHead(405, { Allow: "GET" }).end();
       return;
     }
-    const referenceDate = url.searchParams.get("date") ?? source.defaultDate;
+    const referenceDate = url.searchParams.get("date") ?? todayDate();
     const headers = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
     if (!isCatalogDate(referenceDate)) {
       response.writeHead(400, headers).end(JSON.stringify({ message: "조회 기준일을 확인해 주세요." }));

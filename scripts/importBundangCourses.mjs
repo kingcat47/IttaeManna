@@ -1,9 +1,9 @@
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
-import { isCatalogDate, isCourseValidOn, selectDatedCourses, source } from "../src/features/courses/catalog.ts";
+import { isCatalogDate, isCourseValidOn, selectDatedCourses, source, todayDate } from "../src/features/courses/catalog.ts";
 import { courseColumns, normalizeCourse } from "../server/normalizeCourse.ts";
 
-const [csvPath, reportPath, referenceDate = source.defaultDate] = process.argv.slice(2);
+const [csvPath, reportPath, referenceDate = todayDate()] = process.argv.slice(2);
 if (!csvPath || !isCatalogDate(referenceDate)) {
   throw new Error("Usage: node scripts/importBundangCourses.mjs SOURCE.csv [EXCLUSIONS.csv] [YYYY-MM-DD]");
 }

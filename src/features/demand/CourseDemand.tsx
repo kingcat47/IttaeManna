@@ -87,7 +87,6 @@ export default function CourseDemand({ user, catalog, category, time, timeFilter
       navigate("/auth/login", {
         state: {
           availabilityCategory: selected.category,
-          referenceDate: catalog.referenceDate,
           availabilityDays: selected.days,
           availabilityTime: selected.time,
           availabilityEndTime: selected.endTime,
@@ -174,7 +173,7 @@ export default function CourseDemand({ user, catalog, category, time, timeFilter
           <summary>전체 반 요일 조합별 기존 편성 비교</summary>
           <div className={s.comparisonBody}>
             <Typo as="p" variant="subtext" className={s.muted}>
-              {catalog.referenceDate} 기준 정규 강좌 중 요일 조합이 같고 수업 전체가 희망 시간 안에 들어오는 강좌를 집계해요.
+              오늘({catalog.referenceDate}) 기준 정규 강좌 중 요일 조합이 같고 수업 전체가 희망 시간 안에 들어오는 강좌를 집계해요.
             </Typo>
             <table className={s.table} aria-label={category + " 요일 조합별 희망 응답"}>
               <thead>

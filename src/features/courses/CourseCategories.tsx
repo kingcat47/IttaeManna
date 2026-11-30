@@ -19,9 +19,8 @@ function normalize(value: string) {
   return value.replace(/\s+/g, "").toLowerCase();
 }
 
-export default function CourseCategories({ courses, referenceDate, search, onSearch }: {
+export default function CourseCategories({ courses, search, onSearch }: {
   courses: Course[];
-  referenceDate: string;
   search: string;
   onSearch: (value: string) => void;
 }) {
@@ -54,8 +53,8 @@ export default function CourseCategories({ courses, referenceDate, search, onSea
             const Icon = icons.get(key) ?? (/댄스|발레/.test(name) ? Music2 : Activity);
             return (
               <li key={name}>
-                <Link to={{ pathname: "/", search: createSearchParams({ category: name, date: referenceDate }).toString() }}
-                  state={{ fromCourseCategories: true, referenceDate }} className={s.card}>
+                <Link to={{ pathname: "/", search: createSearchParams({ category: name }).toString() }}
+                  state={{ fromCourseCategories: true }} className={s.card}>
                   <div className={s.cardMedia}>
                     {photo ? (
                       <img
