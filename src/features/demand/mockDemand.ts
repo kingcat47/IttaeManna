@@ -1,4 +1,4 @@
-import type { Slot } from "../../src/features/demand/model";
+import type { Slot } from "./model";
 
 const adult = "성인남여";
 const adultAndYouth = "성인남여및청소년";

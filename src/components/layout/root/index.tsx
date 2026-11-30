@@ -10,8 +10,7 @@ import { firebaseAuth, useAuthUser } from "@/features/auth/firebase";
 export default function RootLayout() {
   const user = useAuthUser();
   const navigate = useNavigate();
-  const { pathname, search } = useLocation();
-  const referenceDate = new URLSearchParams(search).get("date") ?? "";
+  const { pathname } = useLocation();
   const [signingOut, setSigningOut] = useState(false);
   const [error, setError] = useState("");
 
@@ -30,7 +29,7 @@ export default function RootLayout() {
   const action = user
     ? <Button type="button" variant="secondary" pending={signingOut} onClick={signOut}>로그아웃</Button>
     : <Button type="button" variant="primary" disabled={user === undefined}
-        onClick={() => navigate("/auth/login", { state: { referenceDate } })}>로그인</Button>;
+        onClick={() => navigate("/auth/login")}>로그인</Button>;
 
   return (
     <>

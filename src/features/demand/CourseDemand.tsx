@@ -8,7 +8,7 @@ import { formatDays, type CourseCatalog } from "../courses/catalog";
 import { halfHourStarts } from "../courses/scheduleTime";
 import AvailabilityForm from "./AvailabilityForm";
 import DemandTimetable from "./DemandTimetable";
-import { requestDemand } from "./api";
+import { changeDemand, loadDemand } from "./api";
 import {
   anyAudience, categoryAudiences, compareSchedule, slotKey, wishAudienceLabel, wishPeriod, wishWindowKey,
   type Demand, type Slot,
@@ -42,7 +42,7 @@ export default function CourseDemand({ user, catalog, category, time, timeFilter
 
   useEffect(() => {
     const controller = new AbortController();
-    requestDemand(user ?? null, "GET", undefined, controller.signal)
+    loadDemand(user ?? null, controller.signal)
       .then((result) => {
         if (!controller.signal.aborted) setDemand(result);
       })
@@ -70,7 +70,7 @@ export default function CourseDemand({ user, catalog, category, time, timeFilter
     setPending(true);
     setFeedback(undefined);
     try {
-      setDemand(await requestDemand(user, method, slot, undefined, catalog.referenceDate));
+      setDemand(await changeDemand(user, method, slot, catalog.courses));
       setFeedback({ text: method === "PUT" ? "희망 시간을 제출했어요." : "희망 시간을 취소했어요.", method });
       return true;
     } catch (error) {
@@ -87,7 +87,6 @@ export default function CourseDemand({ user, catalog, category, time, timeFilter
       navigate("/auth/login", {
         state: {
           availabilityCategory: selected.category,
-          referenceDate: catalog.referenceDate,
           availabilityDays: selected.days,
           availabilityTime: selected.time,
           availabilityEndTime: selected.endTime,
@@ -176,7 +175,7 @@ export default function CourseDemand({ user, catalog, category, time, timeFilter
           <summary>전체 반 요일 조합별 기존 편성 비교</summary>
           <div className={s.comparisonBody}>
             <Typo as="p" variant="subtext" className={s.muted}>
-              {catalog.referenceDate} 기준 정규 강좌 중 요일 조합이 같고 수업 전체가 희망 시간 안에 들어오는 강좌를 집계해요.
+              오늘({catalog.referenceDate}) 기준 정규 강좌 중 요일 조합이 같고 수업 전체가 희망 시간 안에 들어오는 강좌를 집계해요.
             </Typo>
             <table className={s.table} aria-label={category + " 요일 조합별 희망 응답"}>
               <thead>

@@ -1,6 +1,10 @@
+/** Today's date in Korea (YYYY-MM-DD); the catalog always shows courses running today. */
+export function todayDate(now = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
 export const source = {
   center: "분당올림픽스포츠센터",
-  defaultDate: "2026-12-01",
   publishedDate: "2026-11-23",
   snapshotPath: "data/bundang-20261123.json",
   url: "https://www.data.go.kr/data/15118652/fileData.do",

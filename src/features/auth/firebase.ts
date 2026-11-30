@@ -10,9 +10,11 @@ const config = {
 };
 const appName = "bansanghoe";
 
-export const firebaseAuth = Object.values(config).every(Boolean)
-  ? getAuth(getApps().find((app) => app.name === appName) ?? initializeApp(config, appName))
+export const firebaseApp = Object.values(config).every(Boolean)
+  ? getApps().find((app) => app.name === appName) ?? initializeApp(config, appName)
   : null;
+
+export const firebaseAuth = firebaseApp ? getAuth(firebaseApp) : null;
 
 export function useAuthUser() {
   const [user, setUser] = useState<User | null | undefined>(firebaseAuth ? undefined : null);

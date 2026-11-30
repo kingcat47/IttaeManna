@@ -12,7 +12,6 @@
   },
   "dependencies": {
     "firebase": "12.19.0",
-    "firebase-admin": "^14.5.1",
     "lucide-react": "^0.544.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
@@ -20,10 +19,7 @@
   },
   "overrides": {
     "@firebase/app": "0.16.2",
-    "@firebase/app-compat": "0.5.18",
-    "firebase-admin": {
-      "@firebase/database-compat": "2.1.7"
-    }
+    "@firebase/app-compat": "0.5.18"
   },
   "devDependencies": {
     "@eslint/js": "^9.35.0",
