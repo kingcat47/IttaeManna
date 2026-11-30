@@ -52,7 +52,7 @@ export default function Home() {
   return (
     <MainLayout>
       <main className={s.page}>
-        <CourseCatalogInfo referenceDate={referenceDate} publishedDate={catalog?.publishedDate} onDateChange={(date) => {
+        <CourseCatalogInfo referenceDate={referenceDate} onDateChange={(date) => {
           const next = new URLSearchParams(params);
           next.set("date", date);
           setParams(next, { replace: true });

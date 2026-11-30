@@ -7,6 +7,7 @@ export const source = {
   officialSchedule: "https://www.ksponco.or.kr/sports/menu.es?mid=b10203000000",
   enrollment: "https://www.ksponco.or.kr/spm/index.do",
   registrationStatus: "https://www.ksponco.or.kr/spm/reservationStatus/waitList.do?scId=3",
+  contact: "https://www.ksponco.or.kr/sports/menu.es?mid=b10503000000",
 };
 
 export const ongoingEndDate = "9999-12-31";

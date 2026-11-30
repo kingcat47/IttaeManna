@@ -9,7 +9,7 @@ npm run dev
 
 [분당스포츠센터 강좌정보](https://www.data.go.kr/data/15118652/fileData.do) 2026-11-23 공개본을 사용합니다. `DATA_GO_KR_SERVICE_KEY`를 `.env.local`에 설정하면 서버가 해당 버전의 API 자료를 읽습니다. 키가 없거나 API가 실패하면 배포에 포함된 JSON을 같은 조회 기준일로 필터링합니다.
 
-Node.js 22.18 이상에서 `node scripts/importBundangCourses.mjs "원본.csv" "제외목록.csv" 2026-12-01`을 실행하면 배포용 JSON과 날짜별 제외 목록을 다시 생성합니다. 같은 기준일에 동일 강좌번호가 중복되면 시작일, 시작월일, 일련번호 순으로 최신 행을 사용합니다. 운영자 편성 비교에는 정규 시간표만 사용합니다.
+Node.js 22.18 이상에서 `node scripts/importBundangCourses.mjs "원본.csv" "제외목록.csv" 2026-12-01`을 실행하면 배포용 JSON과 날짜별 제외 목록을 다시 생성합니다. 같은 기준일에 동일 강좌번호가 중복되면 시작일, 시작월일, 일련번호 순으로 최신 행을 사용합니다. 종목별 강좌와 희망 시간 분포는 공개하며 편성 비교에는 정규 시간표를 사용합니다.
 
 ## 구글 로그인 설정
 

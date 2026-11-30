@@ -12,6 +12,10 @@ function feeLabel(fee: Course["fee"]) {
   return fee === null ? "미표기" : `${formatFee.format(fee)}원`;
 }
 
+function capacityLabel({ capacity, kind }: Course) {
+  return kind === "group" ? `${capacity} (단위 미표기)` : `${capacity}명`;
+}
+
 interface CourseScheduleProps {
   catalog: CourseCatalog;
   category: string;
@@ -83,16 +87,29 @@ export default function CourseSchedule({ catalog, category, time, timeFilter }: 
               <div><dt>요일</dt><dd>{selected.sourceDays ?? formatDays(selected.days)}</dd></div>
               <div><dt>강습시간</dt><dd>{selected.period.replace("-", "–")}</dd></div>
               <div><dt>대상</dt><dd>{selected.audience || "미표기"}</dd></div>
-              <div><dt>정원</dt><dd>{selected.capacity}명</dd></div>
-              <div><dt>수강료</dt><dd>{feeLabel(selected.fee)}</dd></div>
+              <div><dt>{selected.kind === "group" ? "공개 자료 정원" : "정원"}</dt><dd>{capacityLabel(selected)}</dd></div>
+              {selected.kind === "group" ? (
+                <>
+                  <div><dt>1인 수강료</dt><dd>공개 자료에 없음</dd></div>
+                  {selected.fee !== null && (
+                    <div><dt>공개 자료 금액</dt><dd>{feeLabel(selected.fee)} <span className={s.meta}>(산정 기준 미표기)</span></dd></div>
+                  )}
+                </>
+              ) : (
+                <div><dt>수강료</dt><dd>{feeLabel(selected.fee)}</dd></div>
+              )}
               <div><dt>자료 유효기간</dt><dd>{selected.startDate} ~ {selected.endDate === ongoingEndDate ? "종료일 미정" : selected.endDate}</dd></div>
             </dl>
             <div className={s.links}>
               {group && (
                 <Button type="button" variant="secondary" onClick={() => setSelected(null)}>겹치는 강좌 목록</Button>
               )}
-              <a href={source.registrationStatus}>실시간 등록현황</a>
-              <a href={source.enrollment}>공식 수강신청</a>
+              {selected.kind === "group" ? <a href={source.contact}>센터 문의 안내</a> : (
+                <>
+                  <a href={source.registrationStatus}>실시간 등록현황</a>
+                  <a href={source.enrollment}>공식 수강신청</a>
+                </>
+              )}
               <Button type="button" variant="secondary" onClick={closeDetails}>닫기</Button>
             </div>
           </>
@@ -148,8 +165,8 @@ function CourseList({ courses, title, onSelect }: { courses: Course[]; title: st
               <td role="cell" data-label="강습시간">{course.period.replace("-", "–")}</td>
               <td role="cell" data-label="요일">{course.sourceDays ?? formatDays(course.days)}</td>
               <td role="cell" data-label="대상">{course.audience || "미표기"}</td>
-              <td role="cell" data-label="정원">{course.capacity}명</td>
-              <td role="cell" data-label="수강료">{feeLabel(course.fee)}</td>
+              <td role="cell" data-label="정원">{capacityLabel(course)}</td>
+              <td role="cell" data-label="수강료">{course.kind === "group" ? "1인 요금 미공개" : feeLabel(course.fee)}</td>
             </tr>
           ))}
         </tbody>

@@ -8,6 +8,10 @@
     text-align: center;
 }
 
+.title {
+  margin: 0;
+}
+
 .google_button {
   background-color: #FFFFFF !important;
   color: #000000 !important;
@@ -16,8 +20,4 @@
 
 .google_button:hover {
   background-color: #F5F5F5 !important;
-}
-
-.back {
-  color: $color-text;
 }
